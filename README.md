@@ -112,9 +112,11 @@ Polling follows the current FPS setting by default, including Auto FPS. Set
 `poll_interval = nil` to restore this behavior after using a fixed interval.
 
 Windows uses `COMSPEC` or `cmd.exe` as the default shell. Linux and macOS use
-`SHELL` or `/bin/sh`. You can choose another shell, such as `/bin/zsh` or
-`pwsh.exe`, in Settings. Set `arguments` to a list of startup flags, or `{}` to
-suppress the defaults.
+`SHELL`. If it is unset or points to a missing or non-executable file, Ghostty
+tries your account's login shell, then `/bin/sh`. A shell you choose in
+Settings takes precedence. If you uninstall it, update **Shell** or reset it
+to the default. Set `arguments` to a list of startup flags, or `{}` to suppress
+the defaults.
 
 Clipboard writes requested by terminal programs and potentially unsafe pastes
 ask for confirmation by default. The terminal uses `xterm-256color`; choosing

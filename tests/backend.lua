@@ -1114,11 +1114,13 @@ if not windows then
   end)
 end
 it("rejects missing commands, invalid cwd and NUL arguments", function()
-  assert(not pcall(backend.new, { command = { "/does/not/exist" } }))
+  local missing = "/does/not/exist"
+  local ok, err = pcall(backend.new, { command = { missing, "private-arg" } })
+  assert(not ok and err:find(missing, 1, true))
+  assert(not err:find("private-arg", 1, true))
   local shell = windows and "cmd.exe" or "/bin/sh"
-  assert(
-    not pcall(backend.new, { command = { shell }, cwd = "/does/not/exist" })
-  )
+  ok, err = pcall(backend.new, { command = { shell }, cwd = missing })
+  assert(not ok and err:find(missing, 1, true))
   assert(not pcall(backend.new, { command = { shell, "\0" } }))
 end)
 

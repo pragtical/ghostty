@@ -3,6 +3,26 @@ local common = require "core.common"
 
 local windows = PLATFORM == "Windows"
 local macos = PLATFORM == "Mac OS X"
+local inherited_shell = os.getenv("SHELL")
+
+---A desktop session can retain SHELL after that shell is uninstalled.
+---@return string
+local function default_shell()
+  -- Wine can inherit a Unix SHELL path from its host.
+  if windows then return os.getenv("COMSPEC") or "cmd.exe" end
+  local posix = require "plugins.ghostty.posix"
+  -- Leave relative names to the PTY's child PATH and cwd resolution.
+  if inherited_shell and inherited_shell ~= "" and (
+    inherited_shell:sub(1, 1) ~= "/" or posix.is_executable(inherited_shell)
+  ) then
+    return inherited_shell
+  end
+  local login = posix.login_shell()
+  if login and login:sub(1, 1) == "/" and posix.is_executable(login) then
+    return login
+  end
+  return "/bin/sh"
+end
 
 ---@class plugins.ghostty.options
 ---@field command? string|string[]|false False disables the child process.
@@ -20,10 +40,7 @@ local macos = PLATFORM == "Mac OS X"
 ---@field rows? integer Initial grid height in cells.
 ---@field max_scrollback? integer Maximum number of scrollback lines.
 local defaults = {
-  -- Wine can inherit a Unix SHELL path from its host.
-  shell = windows and (os.getenv("COMSPEC") or "cmd.exe")
-    or os.getenv("SHELL")
-    or "/bin/sh",
+  shell = default_shell(),
   -- nil selects flags for the configured shell; a table overrides them.
   arguments = nil,
   command_arguments = nil,
@@ -155,6 +172,13 @@ defaults.config_spec = {
   },
 }
 
-config.plugins.ghostty = common.merge(defaults, config.plugins.ghostty)
+local plugin = common.merge(defaults, config.plugins.ghostty)
 
+-- Keep child programs from trying to launch the removed shell themselves.
+if not windows and defaults.shell ~= inherited_shell then
+  plugin.environment =
+    common.merge({ SHELL = defaults.shell }, plugin.environment)
+end
+
+config.plugins.ghostty = plugin
 return config.plugins.ghostty

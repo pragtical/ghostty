@@ -34,7 +34,8 @@ ghostty_dep = ghostty.get_variable('ghostty_dep')
 
 install_data(
   'plugins/ghostty/init.lua', 'plugins/ghostty/config.lua',
-  'plugins/ghostty/shell.lua', 'plugins/ghostty/palette.lua',
+  'plugins/ghostty/shell.lua', 'plugins/ghostty/posix.lua',
+  'plugins/ghostty/palette.lua',
   'plugins/ghostty/runtime.lua', 'plugins/ghostty/ffi_defs.lua',
   'plugins/ghostty/terminal.lua', 'plugins/ghostty/pty.lua',
   'plugins/ghostty/osc.lua',

@@ -76,7 +76,14 @@ function M.new(options, defaults)
     "Invalid working directory"
   )
   local env = {}
-  local overrides = { TERM = options.term or defaults.term or config.term, COLORTERM = "truecolor" }
+  local overrides = {
+    TERM = options.term or defaults.term or config.term,
+    COLORTERM = "truecolor",
+    -- Direct backend callers can supply their own defaults without SHELL.
+    SHELL = config.environment and config.environment.SHELL,
+  }
+
+  ---@param values? table<string, string>
   local function overlay(values)
     for key, value in pairs(values or {}) do
       assert(
@@ -88,6 +95,7 @@ function M.new(options, defaults)
       overrides[ffi.os == "Windows" and key:upper() or key] = value
     end
   end
+
   overlay(defaults.environment)
   overlay(defaults.env)
   overlay(options.environment)
@@ -107,8 +115,11 @@ function M.new(options, defaults)
   -- Keep the strings (not just their C pointers) live until spawn has returned.
   assert(argv and env)
   if handle == nil then
-    error = ffi.string(error)
-    return nil, error
+    local context = ("program %q"):format(argv[1])
+    if options.cwd then
+      context = context .. (", cwd %q"):format(options.cwd)
+    end
+    return nil, ffi.string(error) .. " (" .. context .. ")"
   end
   return ffi.gc(handle, C.pgt_pty_close)
 end

@@ -42,6 +42,7 @@ Plugin-manager `latest` URLs require a successful versioned release.
 | `plugins/ghostty/config.lua` | Defaults and Pragtical configuration UI metadata |
 | `plugins/ghostty/palette.lua` | Theme-derived 16-color ANSI palette, contrast adjustment, and change signatures |
 | `plugins/ghostty/shell.lua` | Shell classification, startup/command arguments, and dropped-file quoting |
+| `plugins/ghostty/posix.lua` | Executable checks and login shell lookup on Linux and macOS |
 | `plugins/ghostty/runtime.lua` | Library discovery, symbol checks, and Ghostty ABI layout checks |
 | `plugins/ghostty/ffi_defs.lua` | Generated declarations from the pinned Ghostty headers |
 | `plugins/ghostty/terminal.lua` | Direct Ghostty FFI backend, render snapshots, input encoding, PTY polling, write queue, and events |
@@ -241,6 +242,12 @@ version if the contract becomes incompatible.
 
 **POSIX (`src/pty.c`):**
 
+- At configuration time, validate absolute inherited `SHELL` paths as regular
+  executable files. For missing, empty or stale values, use the account shell
+  from `getpwuid(getuid())`, then `/bin/sh`. The LuaJIT declaration reads the
+  platform-specific prefix of `struct passwd` through `pw_shell`. Pass the
+  recovered `SHELL` to children without changing the editor's environment.
+  Preserve explicit settings, environment overrides and child PATH lookup.
 - Uses `forkpty`; the master is nonblocking and close-on-exec. Linux needs
   `libutil` and `<pty.h>`; macOS uses `<util.h>`.
 - Prepare the environment and executable before forking. The child stays in C
