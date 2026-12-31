@@ -92,9 +92,29 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             build-essential python3 meson ninja-build luajit
-      - name: macOS dependencies
-        if: runner.os == 'macOS'
+      - name: Apple Silicon macOS dependencies
+        if: matrix.arch == 'aarch64-darwin'
         run: brew install meson ninja luajit
+      - name: Fetch LuaJIT for Intel macOS
+        if: matrix.arch == 'x86_64-darwin'
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: LuaJIT/LuaJIT
+          ref: b82d612fe6d4d9901e63cb9fb9d7ddd201b03180 # v2.1
+          path: .test-luajit
+          persist-credentials: false
+      - name: Intel macOS dependencies
+        if: matrix.arch == 'x86_64-darwin'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '15.0'
+        run: |
+          tools_dir="$RUNNER_TEMP/ghostty-tools"
+          python3 -m venv "$tools_dir"
+          "$tools_dir/bin/python" -m pip install --only-binary=:all: meson ninja
+          make -j2 -C .test-luajit BUILDMODE=static
+          cp .test-luajit/src/luajit "$tools_dir/bin/"
+          "$tools_dir/bin/luajit" -e 'assert(require("ffi"))'
+          echo "$tools_dir/bin" >> "$GITHUB_PATH"
       - name: Build
         run: |
           meson setup build --buildtype=release -Dstrip=true \

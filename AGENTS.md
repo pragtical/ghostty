@@ -311,7 +311,7 @@ arrangement; upstream source does not belong in a vendor directory.
   `4a5d516c161b5543204dd9ce923b841b049ad9d46614b6bd28ee714148d085ac`.
 - The overlay identifies the VT library as `0.1.0-dev`. Upstream's application
   version remains `1.3.2-dev`; the library has its own version. This plugin's
-  version is `0.4.0` in both `meson.build` and `manifest.json`.
+  version is `0.4.1` in both `meson.build` and `manifest.json`.
 - `subprojects/packagefiles/ghostty/build-vt.py` checks the Zig version and runs
   `zig build` with `-Demit-lib-vt=true`, `-Demit-xcframework=false`,
   `-Doptimize=ReleaseFast`, `-Dtarget=...`, and `-Dcpu=baseline`.
@@ -738,7 +738,7 @@ Configuration lives in `config.plugins.ghostty`. Important defaults:
 
 | Setting | Default / behavior |
 | --- | --- |
-| `shell` | Windows: `COMSPEC` or `cmd.exe`; Linux/macOS: `SHELL` or `/bin/sh` |
+| `shell` | Windows uses `COMSPEC` or `cmd.exe`. Linux/macOS try `SHELL`, the account's login shell, then `/bin/sh`. |
 | `arguments`, `command_arguments` | `nil`, selecting flags for the shell |
 | `environment` | Empty table, merged with inherited process environment |
 | `env` | Additional overrides taking precedence over `environment` |
@@ -876,7 +876,9 @@ the manifest, and the workflow.
 
 The workflow installs Zig **0.16.0** through **`mlugg/setup-zig@v2`**, as requested
 by the user. Native jobs use Ubuntu 24.04 x86_64/ARM, macOS 15 ARM/Intel, and
-Windows with MSYS2 UCRT64. Each job builds and runs Meson tests; Linux/macOS also
+Windows with MSYS2 UCRT64. On Intel macOS, CI installs Meson and Ninja in a
+Python virtual environment and builds a standalone LuaJIT from pinned source.
+Each job builds and runs Meson tests; Linux/macOS also
 check regenerated declarations. CI currently tests the native transport and
 standalone FFI backend, not the full Pragtical view suite. Both build jobs fetch
 Pragtical's `data/core` from commit `d3db654789e96df38f034bef7722ea0472f2393d`
